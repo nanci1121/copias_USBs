@@ -56,11 +56,20 @@ if [ "$ORIGEN_MONTADO" = false ]; then
     echo "❌ ERROR: No se pudo montar ningún disco de origen."
     exit 1
 fi
-mount_disco "$MOUNT_DESTINO" "$UUID_DESTINO" || { echo "❌ Error destino"; exit 1; }
+echo "🔄 Intentando montar destino con UUID: $UUID_DESTINO"
+mount_disco "$MOUNT_DESTINO" "$UUID_DESTINO" || { echo "❌ Error montando destino"; exit 1; }
+echo "✅ Discos montados correctamente."
 
 # === 2. CÁLCULO DE ESPACIO (INSTANTÁNEO) ===
-# Usamos 'du -s' pero sin profundizar en subdirectorios para ir rápido
-TAMANO_ORIGEN=$(sudo du -sk "$MOUNT_ORIGEN" | awk '{print $1}')
+# Usamos el espacio usado del filesystem con df (mucho más rápido que du en discos grandes)
+TAMANO_ORIGEN=$(df -k --output=used "$MOUNT_ORIGEN" | tail -n 1 | tr -d ' ')
+
+# Fallback por compatibilidad por si --output no estuviera disponible
+if ! [[ "$TAMANO_ORIGEN" =~ ^[0-9]+$ ]]; then
+    echo "⚠️ No se pudo leer tamaño con df --output. Fallback a du (más lento)..."
+    TAMANO_ORIGEN=$(sudo du -sk "$MOUNT_ORIGEN" | awk '{print $1}')
+fi
+
 ESPACIO_DISPONIBLE=$(df -k "$MOUNT_DESTINO" | awk 'NR==2 {print $4}')
 
 # Margen de seguridad del 5% para que el disco no se bloquee al llenarse
