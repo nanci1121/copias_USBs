@@ -42,9 +42,9 @@ mount_disco() {
     fi
 }
 
-# Intentar montar el origen (principal o alternativo)
+# Intentar montar el origen (principal o alternativos)
 ORIGEN_MONTADO=false
-for uuid in "$UUID_ORIGEN" "$UUID_ORIGEN_ALT"; do
+for uuid in "$UUID_ORIGEN" "$UUID_ORIGEN_ALT" "$UUID_ORIGEN_ALT2" "$UUID_ORIGEN_ALT3"; do
     if [ -n "$uuid" ]; then
         echo "🔄 Intentando montar origen con UUID: $uuid"
         if mount_disco "$MOUNT_ORIGEN" "$uuid"; then

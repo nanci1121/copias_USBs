@@ -104,13 +104,17 @@ if [ "$USAR_ENV" = true ]; then
     ORIGEN_DEVICE=$(findmnt -n -o SOURCE "$ORIGEN" 2>/dev/null)
     if [ -n "$ORIGEN_DEVICE" ]; then
         ORIGEN_UUID_ACTUAL=$(lsblk -no UUID "$ORIGEN_DEVICE" 2>/dev/null)
-        echo -e "   Origen esperado: ${YELLOW}$UUID_ORIGEN${NC}"
-        echo -e "   Origen actual:   ${YELLOW}$ORIGEN_UUID_ACTUAL${NC}"
-        
-        if [ "$ORIGEN_UUID_ACTUAL" = "$UUID_ORIGEN" ]; then
-            echo -e "   ${GREEN}✅ UUID de origen correcto${NC}"
+        ORIGEN_COINCIDE=false
+        for uuid_env in "$UUID_ORIGEN" "$UUID_ORIGEN_ALT" "$UUID_ORIGEN_ALT2" "$UUID_ORIGEN_ALT3"; do
+            if [ -n "$uuid_env" ] && [ "$ORIGEN_UUID_ACTUAL" = "$uuid_env" ]; then
+                ORIGEN_COINCIDE=true
+                break
+            fi
+        done
+        if [ "$ORIGEN_COINCIDE" = true ]; then
+            echo -e "   ${GREEN}✅ UUID de origen correcto (coincide con uno de los orígenes configurados)${NC}"
         else
-            echo -e "   ${RED}❌ UUID de origen no coincide${NC}"
+            echo -e "   ${RED}❌ UUID de origen ($ORIGEN_UUID_ACTUAL) no coincide con los UUID de origen configurados${NC}"
             UUID_OK=false
         fi
     else

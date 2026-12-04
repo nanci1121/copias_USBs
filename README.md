@@ -21,9 +21,10 @@ Sistema de backup automático entre discos USB, optimizado para **Proxmox Backup
 2. Edita el archivo `.env` con los UUIDs de tus discos y el tema de notificaciones (ntfy):
 
    ```bash
-    UUID_ORIGEN="..."
-   UUID_ORIGEN_ALT="..."  # (Opcional) Segundo disco de origen
-    UUID_DESTINO="..."
+   UUID_ORIGEN="..."
+   UUID_ORIGEN_ALT="..."   # (Opcional) Segundo disco de origen
+   UUID_ORIGEN_ALT2="..."  # (Opcional) Tercer disco de origen
+   UUID_DESTINO="..."
 
    # Puntos de montaje
    MOUNT_ORIGEN="/media/huayi/origen_backup"
@@ -33,10 +34,10 @@ Sistema de backup automático entre discos USB, optimizado para **Proxmox Backup
     NTFY_TOPIC="tu_tema_secreto_aqui"
    ```
 
-3. Si trabajas con 2 discos de origen (por ejemplo, PBS producción con dos USB), define ambos UUID:
+3. Si trabajas con múltiples discos de origen (por ejemplo, rotación de varios SSDs en PBS), define los UUIDs necesarios:
 
    - `UUID_ORIGEN`: disco principal (se intenta primero)
-   - `UUID_ORIGEN_ALT`: disco alternativo (se intenta solo si el primero no está disponible)
+   - `UUID_ORIGEN_ALT`, `UUID_ORIGEN_ALT2`: discos alternativos (se intentan en secuencia)
 
 ## 🚀 Uso
 
@@ -62,10 +63,15 @@ sudo ./copiaHuayi.sh
 - **Notificaciones Push**: Integración con **ntfy.sh** para avisarte al móvil cuando empieza la copia, cuando termina con éxito o si hay algún error (con alerta prioritaria).
 - **Optimizado para PBS**: Maneja eficientemente grandes volúmenes de backups.
 - **Logs automáticos**: Genera registros detallados en la carpeta `logs/` local (excluida de git).
-- **Montaje inteligente**: Verifica y monta los discos automáticamente. Soporta un **origen secundario** (`UUID_ORIGEN_ALT`) si el principal no está conectado.
+- **Montaje inteligente**: Verifica y monta los discos automáticamente. Soporta orígenes secundarios/terciarios (`UUID_ORIGEN_ALT`, `UUID_ORIGEN_ALT2`) si los anteriores no están conectados.
 - **Métrica de rendimiento**: Informa del tiempo total de ejecución al finalizar.
 
 ## 🛠 Registro de cambios
+
+- **2026-09-10**: Soporte para tercer disco de origen (`UUID_ORIGEN_ALT2`) SSD 2TB en `.env` y scripts.
+  - Se añade `UUID_ORIGEN_ALT2="1995b7d3-cbf9-49f2-84ae-ce24526dd96a"` a `.env`.
+  - Se amplía el bucle de búsqueda y verificación en `copiaHuayi.sh`, `copiaHuayi_v2.sh` y `comprobarUsb.sh`.
+  - Motivo: Añadir un segundo SSD alternativo de 2 TB para rotación de backups.
 
 - **2026-06-16**: Ajuste de configuración para operación con dos discos de origen en `.env`.
   - Se documenta el uso de `UUID_ORIGEN` + `UUID_ORIGEN_ALT` para rotación de discos PBS.
